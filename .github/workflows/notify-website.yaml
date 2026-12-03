@@ -1,0 +1,21 @@
+name: Notify website
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Trigger website rebuild
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Notify kairi
+        run: |
+          token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=kairi" | jq -r .value)
+          curl -sSf -X POST -H "Authorization: Bearer $token" \
+            https://kairi.opengamingcollective.org/notify
